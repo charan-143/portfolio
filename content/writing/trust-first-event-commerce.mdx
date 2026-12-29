@@ -1,0 +1,44 @@
+---
+title: "Designing Trust-First Event Commerce in Utsav"
+description: "Why local service marketplaces fail at execution rather than discovery, and how milestone-gated state machines align hosts and vendors."
+date: "2026-11-05"
+category: "Product Engineering"
+tags: ["Marketplaces", "State Machines", "Product Architecture", "TypeScript"]
+relatedProjects: ["utsav"]
+references:
+  - title: "Utsav Case Study"
+    url: "/projects/utsav"
+---
+
+## Discovery Is Not the Bottleneck
+
+Most event platforms stop at lead generation: they show a directory of photographers or caterers and leave execution to informal chat threads. In practice, failures happen *after* booking—missed setup windows, undocumented scope changes, and disputed advance payments.
+
+## Modeling Execution as a Deterministic State Machine
+
+In **Utsav**, every vendor engagement is modeled as an explicit milestone lifecycle rather than a free-form booking:
+
+```ts
+export type MilestoneState =
+  | "QUOTED"
+  | "DEPOSIT_LOCKED"
+  | "PRE_EVENT_VERIFIED"
+  | "ON_SITE_CHECKED_IN"
+  | "DELIVERED"
+  | "DISPUTED"
+  | "SETTLED";
+
+const ALLOWED_TRANSITIONS: Record<MilestoneState, MilestoneState[]> = {
+  QUOTED: ["DEPOSIT_LOCKED"],
+  DEPOSIT_LOCKED: ["PRE_EVENT_VERIFIED", "DISPUTED"],
+  PRE_EVENT_VERIFIED: ["ON_SITE_CHECKED_IN", "DISPUTED"],
+  ON_SITE_CHECKED_IN: ["DELIVERED", "DISPUTED"],
+  DELIVERED: ["SETTLED", "DISPUTED"],
+  DISPUTED: ["SETTLED"],
+  SETTLED: [],
+};
+```
+
+## Designing for Field Reality
+
+A trust system only works if field vendors can actually use it while unloading equipment. Every check-in and scope confirmation is designed around single-thumb mobile actions with timestamped audit logs, protecting both the host's budget and the vendor's payout.

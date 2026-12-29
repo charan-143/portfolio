@@ -1,0 +1,72 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 1891 >> stream
+BT
+/F1 16 Tf
+50 760 Td
+(DEVANAPALLY CHARAN TEJ) Tj
+/F1 10 Tf
+0 -18 Td
+(AI Engineer | Full-Stack Developer | Product Builder) Tj
+0 -14 Td
+(charantej.dev | devanapallycharantej@gmail.com | github.com/charan-143) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(SUMMARY) Tj
+0 -14 Td
+(AI Engineer and Full-Stack Developer building causal ML systems, hybrid RAG pipelines,) Tj
+0 -14 Td
+(and resilient web applications with reproducible evaluation and honest system boundaries.) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(TECHNICAL STACK) Tj
+0 -14 Td
+(AI & ML: Python, scikit-learn, LightGBM, XGBoost, TreeSHAP, Causal Inference \(DML\), PyTorch) Tj
+0 -14 Td
+(GenAI & RAG: Hybrid BM25 + TF-IDF, Reciprocal-Rank Fusion, OpenAI API, Recall@k / nDCG) Tj
+0 -14 Td
+(Full-Stack: Next.js \(App Router\), TypeScript, React, FastAPI, PostgreSQL, Tailwind CSS) Tj
+0 -14 Td
+(Systems: BLE 5.0, Offline Micro-PWAs, Binary Packet Codecs, Docker Compose, GitHub Actions) Tj
+0 -14 Td
+() Tj
+0 -14 Td
+(SELECTED ENGINEERING PROJECTS) Tj
+0 -14 Td
+(- FraudShield \(Research Engine\): 8-family temporal fraud benchmark, friction policy) Tj
+0 -14 Td
+(  simulator, synthetic BAF fairness audits, TreeSHAP explanations, and CLI/dashboard.) Tj
+0 -14 Td
+(- EcoScholar \(Prototype\): Next.js + FastAPI + PostgreSQL sustainability platform with) Tj
+0 -14 Td
+(  hybrid TF-IDF/BM25 RAG \(Recall@5=0.9375 on 8-query eval\) and evidence-only fallback.) Tj
+0 -14 Td
+(- Setu \(Prototype\): Zero-grid offline disaster mesh using 120B binary packets,) Tj
+0 -14 Td
+(  Cryo-Sleep duty cycling, SAR-Tap seismic decoding, and captive-portal Micro-PWA.) Tj
+0 -14 Td
+(- IncrementIQ \(Architecture\): Causal AI marketing optimization using Double ML & uplift.) Tj
+0 -14 Td
+(- Utsav \(Ongoing\): Trust-first event commerce & milestone-gated execution OS.) Tj
+0 -14 Td
+(- Practix / Dentara \(Prototype\): Clinician-in-the-loop intake and SOAP drafting workflows.) Tj
+0 -14 Td
+ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002183 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2253
+%%EOF

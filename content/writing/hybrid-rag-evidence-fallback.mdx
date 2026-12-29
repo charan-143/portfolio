@@ -1,0 +1,38 @@
+---
+title: "Hybrid RAG with Evidence-Only Fallbacks in EcoScholar"
+description: "Combining BM25 and TF-IDF via reciprocal-rank fusion, enforcing source-label validation on LLM synthesis, and benchmarking retrieval offline."
+date: "2026-10-29"
+category: "Generative AI and Agentic Systems"
+tags: ["Hybrid RAG", "Reciprocal-Rank Fusion", "Evaluation", "FastAPI"]
+relatedProjects: ["ecoscholar"]
+references:
+  - title: "EcoScholar Repository"
+    url: "https://github.com/charan-143/EcoScholar"
+  - title: "Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods"
+    url: "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf"
+---
+
+## The Problem with Unconstrained Synthesis
+
+When an educational assistant answers questions about climate emissions or biodiversity, hallucinated numbers are worse than no answer at all. In **EcoScholar**, the retrieval layer is designed so that **grounded evidence always precedes language synthesis**.
+
+## Reciprocal-Rank Fusion Over Lexical and TF-IDF Signals
+
+Instead of requiring a GPU-hosted vector database for a small curated corpus (IPCC, UNEP, IEA, IPBES, FAO, World Bank, Our World in Data), EcoScholar fuses **BM25** and **TF-IDF** rankings using Reciprocal-Rank Fusion (RRF):
+
+```python
+def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> list[tuple[str, float]]:
+    scores: dict[str, float] = {}
+    for ranked_ids in rankings:
+        for rank, doc_id in enumerate(ranked_ids, start=1):
+            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)
+    return sorted(scores.items(), key=lambda item: item[1], reverse=True)
+```
+
+### Source-Label Validation & Fallback
+
+When optional OpenAI synthesis is enabled, the response parser checks that every cited source label exists in the retrieved context set. If the check fails—or if no API key is configured—the endpoint returns a deterministic **evidence-only summary** directly from the top-ranked passages.
+
+## Measuring Retrieval Separately from Generation
+
+In CI, `backend/evaluation/metrics.py` evaluates the retriever against a fixed hand-labeled query set (`rag_queries.json`), reporting `Recall@5 = 0.9375`, `MRR = 0.7812`, and `nDCG@5 = 0.8061`, with `2.068 ms` median in-process retrieval latency across 80 calls. Separating retrieval benchmarks from LLM generation keeps regressions immediately visible.

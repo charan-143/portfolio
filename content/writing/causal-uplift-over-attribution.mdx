@@ -1,0 +1,52 @@
+---
+title: "Causal Uplift Over Correlation: Designing IncrementIQ"
+description: "Why multi-touch attribution rewards channels that harvest existing demand, and how cross-fitted Double Machine Learning frames marketing optimization as a counterfactual problem."
+date: "2026-11-18"
+category: "Artificial Intelligence and Machine Learning"
+tags: ["Causal AI", "Double ML", "Uplift Modeling", "Evaluation"]
+relatedProjects: ["incrementiq", "fraudshield"]
+references:
+  - title: "Double/Debiased Machine Learning for Treatment and Structural Parameters (Chernozhukov et al.)"
+    url: "https://arxiv.org/abs/1608.00060"
+  - title: "EconML: A Python Package for ML-Based Heterogeneous Treatment Effects Estimation"
+    url: "https://github.com/py-why/EconML"
+---
+
+## Why Correlation Fails Marketing Attribution
+
+Most attribution pipelines answer the wrong question. They ask: *which touchpoints appeared before a conversion?* High-intent retargeting ads win that race almost every time because they intercept users who were already about to purchase.
+
+In **IncrementIQ**, the core question is counterfactual: *what is the expected change in conversion probability if we intervene with treatment `T = 1` versus withholding it (`T = 0`), conditioned on pre-treatment context `X`?*
+
+> **CATE Estimator:** `τ(x) = E[Y(1) − Y(0) | X = x]`
+
+## Separating Nuisance Estimation from Causal Effect
+
+Naive single-model approaches (`S-Learner`) often shrink small treatment effects toward zero when regularized. Using **cross-fitted Double Machine Learning (DML)**, we orthogonalize both the outcome and the treatment assignment before estimating the residual-on-residual effect:
+
+```python
+from sklearn.model_selection import KFold
+import numpy as np
+
+def cross_fit_residuals(X, T, Y, outcome_model, propensity_model, n_splits=5):
+    kf = KFold(n_splits=n_splits, shuffle=False)
+    y_res = np.zeros_like(Y, dtype=float)
+    t_res = np.zeros_like(T, dtype=float)
+
+    for train_idx, val_idx in kf.split(X):
+        outcome_model.fit(X[train_idx], Y[train_idx])
+        propensity_model.fit(X[train_idx], T[train_idx])
+
+        y_res[val_idx] = Y[val_idx] - outcome_model.predict(X[val_idx])
+        t_res[val_idx] = T[val_idx] - propensity_model.predict_proba(X[val_idx])[:, 1]
+
+    return y_res, t_res
+```
+
+### Guarding Against Temporal Leakage
+
+In campaign logs, any covariate recorded *after* ad exposure (such as post-click session duration) is a collider or mediator, not a valid confounder. IncrementIQ enforces a strict feature-timestamp contract: every covariate in `X` must be frozen strictly prior to the treatment decision window.
+
+## Honest Evaluation Without Live Holdouts
+
+Because observational uplift cannot be verified directly on individual counterfactuals, IncrementIQ pairs **Qini / AUUC curves** with **placebo-treatment refutation** and propensity-overlap diagnostics. Observational estimates are treated as decision hypotheses to be confirmed with geo-lift or ghost-bid holdouts—never as guaranteed ROI.

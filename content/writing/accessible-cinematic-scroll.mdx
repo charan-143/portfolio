@@ -1,0 +1,35 @@
+---
+title: "Cinematic Scroll Engines Without Breaking Accessibility"
+description: "Adapting MotionSites scroll-scrubbed storytelling with exponential smoothing, reverse-scroll parity, and semantic HTML fallbacks."
+date: "2026-12-04"
+category: "Full-Stack Engineering"
+tags: ["Next.js", "Scroll Storytelling", "Accessibility", "Canvas"]
+relatedProjects: ["ecoscholar", "utsav"]
+references:
+  - title: "MotionSites Cinematic Scroll Websites"
+    url: "https://github.com/Motionsites-AI/cinematic-scroll"
+  - title: "WCAG 2.2 Animation from Interactions"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
+---
+
+## Why Most Scroll-Jacking Breaks Trust
+
+Hijacking native wheel events breaks trackpad inertia, screen readers, and browser back-forward restoration. A better pattern—used on this portfolio—is **passive scroll observation**: the browser owns the scrollbar, and a `requestAnimationFrame` loop eases a normalized story coordinate `s` toward `window.scrollY`.
+
+## Exponential Smoothing and Exact Reversibility
+
+```ts
+// Exponential follow that reverses identically when scrolling up
+const alpha = 1 - Math.exp(-dtMs / 120);
+current += (target - current) * alpha;
+```
+
+Because every chapter's opacity, clipped-line translation, and canvas geometry is a pure function of `current`, scrolling backward automatically plays the entire visual narrative in reverse—with zero state-machine desync.
+
+## Semantic HTML and Reduced-Motion Parity
+
+Visual choreography should never lock keyboard or screen-reader users out of content:
+
+- Every chapter's headings, paragraphs, and links live in real semantic `<section>` landmarks.
+- Under `prefers-reduced-motion: reduce`, sticky scroll-scrubbing yields to a clean, static editorial layout with zero spatial motion.
+- All animations stay on `transform`, `opacity`, and `<canvas>` to avoid layout thrashing and keep CLS near zero.

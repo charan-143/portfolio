@@ -1,0 +1,39 @@
+---
+title: "Temporal Splits and Customer-Friction Curves in FraudShield"
+description: "Why random cross-validation inflates fraud benchmarks, and how to align model thresholds with review-queue capacity and false-positive friction."
+date: "2026-10-12"
+category: "Engineering Journal"
+tags: ["Fraud Detection", "Temporal Evaluation", "Calibration", "Python"]
+relatedProjects: ["fraudshield"]
+references:
+  - title: "FraudShield Repository"
+    url: "https://github.com/charan-143/FraudShield"
+  - title: "FraudShield: Finding the Trade-Off Between Fraud Capture and Customer Friction"
+    url: "https://www.linkedin.com/pulse/fraudshield-finding-trade-off-between-fraud-capture-charan-tej-xu6rf"
+---
+
+## Random Splits Hide Future Leakage
+
+On imbalanced transaction datasets, randomly shuffling rows into train and test folds lets the model see future burst patterns around the same time window. In **FraudShield**, all eight model families—from logistic regression and isolation forest to LightGBM and XGBoost—are benchmarked strictly on **chronological temporal splits**.
+
+## From Raw Probabilities to Operational Policy
+
+A precision-recall curve alone does not tell an operations team how many legitimate customers will be blocked at 2:00 AM. FraudShield translates calibrated scores into concrete policy trade-offs:
+
+```python
+def evaluate_review_budget(y_true, y_prob, amount, review_capacity: int):
+    order = y_prob.argsort()[::-1]
+    flagged = order[:review_capacity]
+    true_positives = int(y_true[flagged].sum())
+    false_alerts = int(review_capacity - true_positives)
+    captured_exposure = float(amount[flagged][y_true[flagged] == 1].sum())
+    return {
+        "true_positives": true_positives,
+        "false_alerts": false_alerts,
+        "captured_exposure": captured_exposure,
+    }
+```
+
+## Separating Historical Evidence from Assurance Studies
+
+FraudShield explicitly keeps the 2013 anonymized ULB/Worldline card benchmark separate from its synthetic 8-month BAF account-opening fairness audit. Every exported research disposition is bound to the exact dataset fingerprint and measured run ID so evidence cannot be overstated across domains.

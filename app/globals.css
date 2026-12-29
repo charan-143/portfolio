@@ -1,0 +1,288 @@
+@import "tailwindcss";
+
+:root {
+  --obsidian: #08090b;
+  --graphite: #15171b;
+  --ivory: #e9e6df;
+  --sage: #a8b5a0;
+  --ivory-muted: rgba(233, 230, 223, 0.68);
+  --ivory-subtle: rgba(233, 230, 223, 0.36);
+  --border-hairline: rgba(233, 230, 223, 0.14);
+  --border-strong: rgba(233, 230, 223, 0.28);
+
+  /* Motion tokens (animate & better-motion) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@theme inline {
+  --color-obsidian: var(--obsidian);
+  --color-graphite: var(--graphite);
+  --color-ivory: var(--ivory);
+  --color-sage: var(--sage);
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  background-color: var(--obsidian);
+  color: var(--ivory);
+  color-scheme: dark;
+  overflow-x: clip;
+  scroll-padding-block-start: 88px;
+}
+
+body {
+  background-color: var(--obsidian);
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--sage);
+  color: var(--obsidian);
+}
+
+/* Focus ring following Renaissance Film + WCAG 2.2 */
+:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  inset-inline-start: 16px;
+  z-index: 100;
+  background: var(--ivory);
+  color: var(--obsidian);
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  transition: top 150ms var(--ease-out);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Exact press feedback (better-motion: scale 0.96 over 150ms ease-out, excluded when disabled) */
+.btn-press {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.btn-press:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* Hover-gated card lift (animate: @media (hover: hover) and (pointer: fine)) */
+.card-interactive {
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 220ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Scroll cue bar animation */
+@keyframes scroll-cue-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.scroll-cue-line {
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-cue-line {
+    animation: scroll-cue-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+}
+
+/* Staggered Hero Intro (better-motion: 100ms stagger, 12px translateY, 300-700ms ease-out) */
+@keyframes hero-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes hero-clip-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-stagger-1 {
+    animation: hero-enter-up 520ms var(--ease-out) 60ms both;
+  }
+  .hero-stagger-2 {
+    animation: hero-clip-rise 760ms var(--ease-out) 160ms both;
+  }
+  .hero-stagger-3 {
+    animation: hero-enter-up 520ms var(--ease-out) 280ms both;
+  }
+}
+
+/* MDX Prose Styling */
+.prose-editorial {
+  color: rgba(233, 230, 223, 0.86);
+  font-size: 1.0625rem;
+  line-height: 1.78;
+}
+
+.prose-editorial h2 {
+  font-family: var(--font-display);
+  color: var(--ivory);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  scroll-margin-top: 6rem;
+}
+
+.prose-editorial h3 {
+  font-family: var(--font-display);
+  color: var(--ivory);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 6rem;
+}
+
+.prose-editorial p {
+  margin-bottom: 1.35rem;
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  margin-bottom: 1.5rem;
+  padding-inline-start: 1.35rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li {
+  margin-bottom: 0.5rem;
+}
+
+.prose-editorial li::marker {
+  color: var(--sage);
+}
+
+.prose-editorial a {
+  color: var(--sage);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(168, 181, 160, 0.45);
+  transition: color 200ms ease, text-decoration-color 200ms ease;
+}
+
+.prose-editorial a:hover {
+  color: var(--ivory);
+  text-decoration-color: var(--ivory);
+}
+
+.prose-editorial blockquote {
+  border-inline-start: 2px solid var(--sage);
+  padding-inline-start: 1.25rem;
+  margin: 2rem 0;
+  color: var(--ivory);
+  font-style: italic;
+}
+
+.prose-editorial pre {
+  background: var(--graphite);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  padding: 1.15rem 1.25rem;
+  overflow-x: auto;
+  margin: 1.75rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.prose-editorial :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--graphite);
+  border: 1px solid var(--border-hairline);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  color: var(--sage);
+}
+
+.prose-editorial table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-size: 0.925rem;
+}
+
+.prose-editorial th,
+.prose-editorial td {
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  text-align: start;
+}
+
+.prose-editorial th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #08090b;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

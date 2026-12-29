@@ -1,0 +1,35 @@
+---
+title: "Zero-Grid Disaster Mesh: 120-Byte Binary Protocols in Setu"
+description: "Designing an offline-first emergency triage architecture over BLE 5.0, ultrasonic acoustics, and captive-portal Micro-PWAs."
+date: "2026-09-22"
+category: "System Design"
+tags: ["Offline-First", "BLE 5.0", "Binary Protocols", "Edge Systems"]
+relatedProjects: ["setu"]
+references:
+  - title: "Setu Zero-Grid Disaster Mesh Repository"
+    url: "https://github.com/charan-143/setu-zero-grid-disaster-mesh"
+---
+
+## Designing for 95% Infrastructure Loss
+
+When cell towers and power grids collapse, cloud-dependent emergency apps fail immediately. **Setu** assumes zero internet, zero routers, and zero pre-installed survivor apps.
+
+## Fitting Triage State into 120 Bytes
+
+BLE advertising payloads and 18.5–20 kHz ultrasonic chirps have tight bandwidth budgets. Instead of verbose JSON, Setu packs headcount, medical severity, battery state, and distress type into a compact **120-byte binary bitmask**:
+
+```python
+import struct
+
+# Header (2B), Node ID (8B), Severity & Needs Bitmask (2B), Headcount (1B), Checksum (2B)
+PACKET_FORMAT = "!H8sHBH"
+
+def encode_triage_header(version: int, node_id: bytes, needs_mask: int, headcount: int) -> bytes:
+    payload = struct.pack("!H8sHB", version, node_id[:8], needs_mask, min(headcount, 255))
+    checksum = sum(payload) & 0xFFFF
+    return payload + struct.pack("!H", checksum)
+```
+
+## Power Gating & Zero-Install Distribution
+
+Continuous radio scanning drains a phone in hours. Setu's `Cryo-Sleep` manager gates radio wakeups using accelerometer motion and ambient-light transitions, while nearby responder nodes can spin up an open Wi-Fi captive portal serving an embedded zero-CDN Micro-PWA to any standard mobile browser.
